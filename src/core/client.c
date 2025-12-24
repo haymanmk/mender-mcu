@@ -252,6 +252,21 @@ static mender_err_t mender_client_publish_deployment_status(const char *id, mend
  */
 static mender_err_t set_and_store_state(const mender_update_state_t state);
 
+static uint8_t no_deployment_count = 0;
+static void mender_client_count_no_deployment_inc(void) {
+
+    if (no_deployment_count < UINT8_MAX) {
+        no_deployment_count++;
+    }
+}
+
+static mender_err_t mender_client_check_count_no_deployment(void) {
+    if (no_deployment_count >= CONFIG_MENDER_CLIENT_NO_DEPLOYMENT_MAX_COUNT) {
+        return MENDER_DONE;
+    }
+    return MENDER_OK;
+}
+
 mender_err_t
 mender_client_validate_device_tier(const char *device_tier) {
     if (NULL == device_tier) {
@@ -616,6 +631,12 @@ mender_client_work_function(void) {
             /* fallthrough */
         case MENDER_CLIENT_STATE_OPERATIONAL:
             mender_err_count_reboot_reset();
+            // Check if we've reached the threashold of no deployment available
+            if (MENDER_DONE == mender_client_check_count_no_deployment()) {
+                mender_log_info("No deployment available for too long, stop checking for new deployments");
+                return MENDER_DONE;
+            }
+            /* Perform normal operation of the client */
             ret = mender_client_update_work_function();
             if (MENDER_FAIL == ret) {
                 if (MENDER_FAIL == mender_err_count_net_check()) {
@@ -996,6 +1017,8 @@ mender_client_check_deployment(mender_api_deployment_data_t **deployment_data) {
     mender_log_info("Checking for deployment...");
     if (MENDER_NOT_FOUND == (ret = mender_api_check_for_deployment(deployment))) {
         mender_log_info("No deployment available");
+        // Increase no deployment counter
+        mender_client_count_no_deployment_inc();
         return MENDER_DONE;
     } else if (MENDER_OK != ret) {
         mender_log_error("Unable to check for deployment");

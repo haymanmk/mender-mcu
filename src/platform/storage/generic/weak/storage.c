@@ -90,7 +90,12 @@ mender_storage_set_provides(mender_key_value_list_t *provides) {
     (void)provides;
 
     /* Nothing to do */
-    return MENDER_NOT_IMPLEMENTED;
+    // return MENDER_NOT_IMPLEMENTED;
+    /**
+     * Note: This fucntion can not be replaced by a weak implementation,
+     *       because it requires to link mender_key_value_list_t definition.
+     */
+    return MENDER_OK;
 }
 
 MENDER_FUNC_WEAK mender_err_t

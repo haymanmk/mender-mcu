@@ -130,6 +130,14 @@ if MENDER_MCU_CLIENT
                 Enable the deployment logs feature. This is a feature that saves in non-volatile storage the Mender MCU warning and error logs during a deployment
                 so that they can be sent to the Mender Server in case on a failed deployment for further diagnostics. It incurs flash wear and extra flash space
                 requirements (see MENDER_STORAGE_DEPLOYMENT_LOGS_SECTORS).
+        
+        config MENDER_CLIENT_NO_DEPLOYMENT_MAX_COUNT
+            int "Maximum no deployment count before stopping checking for new deployments"
+            range 1 255
+            default 10
+            help
+                Maximum number of consecutive times the client checks for new deployments and finds none before stopping further checks until reboot.
+                This is useful to save power and bandwidth on devices that rarely receive updates.
 
         module = MENDER
         module-str = Log Level for mender
