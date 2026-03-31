@@ -634,6 +634,7 @@ mender_client_work_function(void) {
             // Check if we've reached the threashold of no deployment available
             if (MENDER_DONE == mender_client_check_count_no_deployment()) {
                 mender_log_info("No deployment available for too long, stop checking for new deployments");
+                mender_client_callbacks.deployment_status(MENDER_DEPLOYMENT_STATUS_FAILURE, mender_utils_deployment_status_to_string(MENDER_DEPLOYMENT_STATUS_FAILURE));
                 return MENDER_DONE;
             }
             /* Perform normal operation of the client */
